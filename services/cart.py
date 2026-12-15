@@ -62,12 +62,11 @@ def total(rows):
 
 
 def checkout(cart, user, expected_prices, request_id):
-    """Проверки, запись заказа и выдача ключей — одна транзакция."""
     if not cart or any(type(q) is not int or not 1 <= q <= 999 for q in cart.values()):
         raise CartError('Корзина пуста или содержит неверное количество.')
     try:
         with transaction() as conn:
-            # Блокируем пользователя, чтобы повтор одного request_id не создал второй заказ.
+
             user_id = require_role(user, ('customer',), conn, lock=True)
             previous = orders.find_request(conn, user_id, request_id)
             if previous:
@@ -80,7 +79,7 @@ def checkout(cart, user, expected_prices, request_id):
                     raise CartError(f"Предложение недоступно: {row['product_name']}.")
             if any(expected_prices.get(r['offer_id']) != r['price'] for r in rows):
                 raise PriceChanged(rows)
-            # Блокируем именно свободные ключи; другой заказ не сможет выдать их повторно.
+
             reserved = {}
             for row in rows:
                 offer_id = row['offer_id']

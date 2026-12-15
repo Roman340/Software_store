@@ -1,7 +1,7 @@
 from PyQt6.QtCore import Qt, QThreadPool, pyqtSignal
 from PyQt6.QtWidgets import QFormLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 from services.auth import authenticate
-from ui.auth_task import AuthTask
+from ui.auth.auth_task import AuthTask
 
 
 class LoginPage(QWidget):
@@ -10,7 +10,8 @@ class LoginPage(QWidget):
 
     def __init__(self):
         super().__init__()
-        title = QLabel('Софтбокс — вход')
+        title = QLabel('Вход')
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet('font-size: 24px; font-weight: bold;')
         self.login_input = QLineEdit()
         self.password_input = QLineEdit()

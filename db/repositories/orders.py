@@ -1,6 +1,3 @@
-"""SQL для корзины и заказов. Соединение передаётся из сервиса."""
-
-
 def cart_offers(conn, ids):
     return conn.execute('''SELECT o.id AS offer_id, p.name AS product_name,
         lt.name AS license_name, o.price, (p.is_active AND o.is_active) AS active,
@@ -12,7 +9,7 @@ def cart_offers(conn, ids):
 
 
 def lock_offers(conn, ids):
-    # Сначала программы, затем предложения; порядок одинаков для покупателей.
+
     conn.execute('''SELECT id FROM products WHERE id IN
         (SELECT product_id FROM offers WHERE id = ANY(%s))
         ORDER BY id FOR UPDATE''', (ids,)).fetchall()

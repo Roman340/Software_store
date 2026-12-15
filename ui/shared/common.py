@@ -42,8 +42,20 @@ def selected_id(widget):
 
 
 def show_error(parent, error):
-    QMessageBox.warning(parent, 'Софтбокс', str(error))
+    QMessageBox.warning(parent, 'Магазин программного обеспечения', str(error))
 
 
 def copy_text(text):
     QApplication.clipboard().setText(text)
+
+
+def confirm_action(parent, title, message, action):
+    box = QMessageBox(parent)
+    box.setWindowTitle(title)
+    box.setText(message)
+    box.setIcon(QMessageBox.Icon.Question)
+    accept = box.addButton(action, QMessageBox.ButtonRole.AcceptRole)
+    cancel = box.addButton('Отменить', QMessageBox.ButtonRole.RejectRole)
+    box.setDefaultButton(cancel)
+    box.exec()
+    return box.clickedButton() is accept

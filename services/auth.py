@@ -67,7 +67,6 @@ def authenticate(login: str, password: str) -> dict:
 
 
 def require_role(user: dict | None, roles: tuple[str, ...], conn=None, lock=False) -> int:
-    """Проверяем роль сеанса, а для операций с БД — также актуальную роль в БД."""
     if not user or user.get('role') not in roles or type(user.get('id')) is not int:
         raise AuthError('Недостаточно прав для этой операции.')
     if conn is not None:

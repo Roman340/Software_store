@@ -1,8 +1,8 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit
 from services.auth import AuthError
 from services.history import HistoryError, get_orders, get_order
-from ui.common import table, fill_table, selected_id, money, copy_text
-from ui.order_dialog import details_text
+from ui.shared.common import table, fill_table, selected_id, money, copy_text
+from ui.dialogs.order_dialog import details_text
 
 
 class HistoryPage(QWidget):

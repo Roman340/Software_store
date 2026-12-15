@@ -25,12 +25,6 @@ CREATE TABLE products (
     is_active boolean NOT NULL DEFAULT true
 );
 
-CREATE TABLE system_requirements (
-    product_id bigint PRIMARY KEY REFERENCES products (id) ON DELETE CASCADE,
-    min_windows_version smallint CHECK (min_windows_version IN (10, 11)),
-    min_ram_mb integer CHECK (min_ram_mb > 0),
-    min_disk_mb integer CHECK (min_disk_mb > 0)
-);
 
 CREATE TABLE license_types (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -68,7 +62,7 @@ CREATE TABLE license_keys (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     offer_id bigint NOT NULL REFERENCES offers (id),
     code text NOT NULL UNIQUE CHECK (btrim(code) <> ''),
-    -- NULL means the key is available. An issued key must match the item's offer.
+
     order_id bigint,
     FOREIGN KEY (order_id, offer_id) REFERENCES order_items (order_id, offer_id)
 );

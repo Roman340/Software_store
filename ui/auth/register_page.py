@@ -1,7 +1,7 @@
 from PyQt6.QtCore import Qt, QThreadPool, pyqtSignal
 from PyQt6.QtWidgets import QFormLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 from services.auth import register
-from ui.auth_task import AuthTask
+from ui.auth.auth_task import AuthTask
 
 
 class RegisterPage(QWidget):

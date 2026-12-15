@@ -2,18 +2,18 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 from services.auth import AuthError
 from services.cart import CartError, add_offer
-from ui.catalog_page import CatalogPage
-from ui.cart_page import CartPage
-from ui.history_page import HistoryPage
-from ui.management_page import ManagementPage
-from ui.login_page import LoginPage
-from ui.register_page import RegisterPage
+from ui.customer.catalog_page import CatalogPage
+from ui.customer.cart_page import CartPage
+from ui.customer.history_page import HistoryPage
+from ui.management.management_page import ManagementPage
+from ui.auth.login_page import LoginPage
+from ui.auth.register_page import RegisterPage
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('Софтбокс')
+        self.setWindowTitle('Магазин программного обеспечения')
         self.resize(1100, 750)
         self.current_user = None
         self.cart = {}
@@ -29,13 +29,12 @@ class MainWindow(QMainWindow):
         self.catalog_button = QPushButton('Каталог')
         self.cart_button = QPushButton('Корзина (0)')
         self.history_button = QPushButton('Мои покупки')
-        self.management_button = QPushButton('Управление')
         self.logout_button = QPushButton('Выйти')
         self.navigation = QWidget()
         nav = QHBoxLayout(self.navigation)
         nav.addWidget(self.user_label)
         nav.addStretch()
-        for widget in (self.catalog_button,self.cart_button,self.history_button,self.management_button,self.logout_button):
+        for widget in (self.catalog_button,self.cart_button,self.history_button,self.logout_button):
             nav.addWidget(widget)
         self.navigation.hide()
         central = QWidget()
@@ -50,7 +49,6 @@ class MainWindow(QMainWindow):
         self.catalog_button.clicked.connect(self.show_catalog)
         self.cart_button.clicked.connect(self.show_cart)
         self.history_button.clicked.connect(self.show_history)
-        self.management_button.clicked.connect(self.show_management)
         self.logout_button.clicked.connect(self.logout)
         self.show_login()
 
@@ -79,7 +77,6 @@ class MainWindow(QMainWindow):
         customer = role == 'customer'
         for widget in (self.catalog_button,self.cart_button,self.history_button):
             widget.setVisible(customer)
-        self.management_button.setVisible(not customer)
         if customer:
             self.catalog_page = CatalogPage()
             self.cart_page = CartPage(user,self.cart)

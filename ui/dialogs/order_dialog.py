@@ -1,5 +1,5 @@
 from PyQt6.QtWidgets import QDialog, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
-from ui.common import money, copy_text
+from ui.shared.common import money, copy_text
 
 
 def details_text(rows):

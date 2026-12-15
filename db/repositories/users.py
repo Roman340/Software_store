@@ -15,7 +15,7 @@ def create_user(login: str, password_hash: str):
 
 
 def find_role(conn, user_id: int, lock: bool = False):
-    # Два фиксированных запроса, без подстановки пользовательского текста.
+
     sql = 'SELECT role FROM users WHERE id = %s'
     if lock:
         sql += ' FOR UPDATE'

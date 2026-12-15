@@ -45,9 +45,6 @@ def find_offers(
                    c.name AS category_name,
                    lt.name AS license_name,
                    o.price,
-                   sr.min_windows_version,
-                   sr.min_ram_mb,
-                   sr.min_disk_mb,
                    (
                        SELECT count(*)
                        FROM license_keys AS lk
@@ -58,8 +55,6 @@ def find_offers(
             JOIN products AS p ON p.id = o.product_id
             JOIN categories AS c ON c.id = p.category_id
             JOIN license_types AS lt ON lt.id = o.license_type_id
-            LEFT JOIN system_requirements AS sr
-                ON sr.product_id = p.id
             WHERE p.is_active
               AND o.is_active
               AND strpos(lower(p.name), lower(%s)) > 0

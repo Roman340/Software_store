@@ -4,8 +4,8 @@ from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushBut
     QSpinBox, QMessageBox)
 from services.auth import AuthError
 from services.cart import CartError, PriceChanged, get_cart, set_quantity, clear_cart, total, checkout
-from ui.common import table, fill_table, selected_id, money, show_error
-from ui.order_dialog import OrderDialog
+from ui.shared.common import confirm_action, table, fill_table, selected_id, money, show_error
+from ui.dialogs.order_dialog import OrderDialog
 
 
 class CartPage(QWidget):
@@ -109,8 +109,8 @@ class CartPage(QWidget):
     def confirm(self):
         if not self.quote_valid or not self.cart:
             return
-        if QMessageBox.question(self, 'Имитация оплаты',
-                f'Подтвердить покупку на сумму {money(total(self.rows))}?') != QMessageBox.StandardButton.Yes:
+        if not confirm_action(self, 'Имитация оплаты',
+                f'Подтвердить покупку на сумму {money(total(self.rows))}?', 'Подтвердить'):
             return
         expected = {r['offer_id']: r['price'] for r in self.rows}
         try:

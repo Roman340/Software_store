@@ -1,26 +1,14 @@
 from PyQt6.QtCore import QDate
 from PyQt6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QTabWidget,
-    QLabel,QPushButton,QComboBox,QLineEdit,QPlainTextEdit,QCheckBox,QSpinBox,QDialog,
-    QDialogButtonBox,QInputDialog,QMessageBox,QDateEdit)
+    QLabel,QPushButton,QComboBox,QLineEdit,
+    QInputDialog,QDateEdit)
 from services import management as service
 from services.auth import AuthError
-from ui.common import table,fill_table,selected_id,money,show_error
+from ui.shared.common import confirm_action, table,fill_table,selected_id,money,show_error
+
+from ui.dialogs.catalog import ProductDialog, OfferDialog, combo_fill, choose
 
 ERRORS = (service.ManagementError,AuthError)
-
-
-def combo_fill(combo, rows, label='name'):
-    combo.blockSignals(True)
-    combo.clear()
-    for row in rows:
-        combo.addItem(row[label],row['id'])
-    combo.blockSignals(False)
-
-
-def choose(combo,value):
-    index = combo.findData(value)
-    if index >= 0:
-        combo.setCurrentIndex(index)
 
 
 def button(text,callback,layout):
@@ -28,82 +16,6 @@ def button(text,callback,layout):
     widget.clicked.connect(callback)
     layout.addWidget(widget)
     return widget
-
-
-class ProductDialog(QDialog):
-    def __init__(self,user,categories,row=None,parent=None):
-        super().__init__(parent)
-        self.user,self.row = user,row or {}
-        self.setWindowTitle('Карточка программы')
-        form = QFormLayout(self)
-        self.category = QComboBox()
-        combo_fill(self.category,categories)
-        choose(self.category,self.row.get('category_id'))
-        self.name = QLineEdit(self.row.get('name',''))
-        self.version = QLineEdit(self.row.get('version',''))
-        self.developer = QLineEdit(self.row.get('developer',''))
-        self.description = QPlainTextEdit(self.row.get('description',''))
-        self.active = QCheckBox('Показывать в каталоге')
-        self.active.setChecked(self.row.get('is_active',True))
-        self.windows = QComboBox()
-        for name,value in [('Не указана',None),('Windows 10',10),('Windows 11',11)]:
-            self.windows.addItem(name,value)
-        choose(self.windows,self.row.get('min_windows_version'))
-        self.ram = QSpinBox()
-        self.disk = QSpinBox()
-        for widget,key in [(self.ram,'min_ram_mb'),(self.disk,'min_disk_mb')]:
-            widget.setRange(0,2147483647)
-            widget.setSpecialValueText('Не указано')
-            widget.setValue(self.row.get(key) or 0)
-        for label,widget in [('Категория',self.category),('Название',self.name),('Версия',self.version),
-            ('Разработчик',self.developer),('Описание',self.description),('Активность',self.active),
-            ('Минимальная Windows',self.windows),('ОЗУ, МБ',self.ram),('Диск, МБ',self.disk)]:
-            form.addRow(label,widget)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel)
-        buttons.accepted.connect(self.save)
-        buttons.rejected.connect(self.reject)
-        form.addRow(buttons)
-
-    def save(self):
-        data = dict(category_id=self.category.currentData(),name=self.name.text(),version=self.version.text(),
-            developer=self.developer.text(),description=self.description.toPlainText(),is_active=self.active.isChecked(),
-            min_windows_version=self.windows.currentData(),min_ram_mb=self.ram.value() or None,min_disk_mb=self.disk.value() or None)
-        try:
-            service.save_product(self.user,self.row.get('id'),data)
-        except ERRORS as error:
-            show_error(self,error)
-        else:
-            self.accept()
-
-
-class OfferDialog(QDialog):
-    def __init__(self,user,product_id,types,row=None,parent=None):
-        super().__init__(parent)
-        self.user,self.product_id,self.row = user,product_id,row or {}
-        self.setWindowTitle('Предложение')
-        form = QFormLayout(self)
-        self.license = QComboBox()
-        combo_fill(self.license,types)
-        choose(self.license,self.row.get('license_type_id'))
-        self.license.setEnabled(not bool(row))
-        self.price = QLineEdit(str(self.row.get('price','')))
-        self.active = QCheckBox('Показывать в каталоге')
-        self.active.setChecked(self.row.get('is_active',True))
-        form.addRow('Тип лицензии',self.license)
-        form.addRow('Цена, ₽',self.price)
-        form.addRow(self.active)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel)
-        buttons.accepted.connect(self.save)
-        buttons.rejected.connect(self.reject)
-        form.addRow(buttons)
-
-    def save(self):
-        try:
-            service.save_offer(self.user,self.product_id,self.row.get('id'),self.license.currentData(),self.price.text(),self.active.isChecked())
-        except ERRORS as error:
-            show_error(self,error)
-        else:
-            self.accept()
 
 
 class ProductsTab(QWidget):
@@ -207,8 +119,14 @@ class CategoriesTab(QWidget):
         category_id = selected_id(self.table) if edit else None
         if edit and category_id is None:
             return show_error(self,'Выберите категорию.')
-        name,ok = QInputDialog.getText(self,'Категория','Название:',text=self.rows.get(category_id,{}).get('name',''))
-        if ok:
+        dialog = QInputDialog(self)
+        dialog.setWindowTitle('Категория')
+        dialog.setLabelText('Название:')
+        dialog.setTextValue(self.rows.get(category_id, {}).get('name', ''))
+        dialog.setOkButtonText('Сохранить')
+        dialog.setCancelButtonText('Отменить')
+        if dialog.exec():
+            name = dialog.textValue()
             try:
                 service.save_category(self.user,category_id,name)
             except ERRORS as error:
@@ -220,7 +138,7 @@ class CategoriesTab(QWidget):
         category_id = selected_id(self.table)
         if category_id is None:
             return show_error(self,'Выберите категорию.')
-        if QMessageBox.question(self,'Удаление','Удалить категорию?') != QMessageBox.StandardButton.Yes:
+        if not confirm_action(self,'Удаление','Удалить категорию?', 'Удалить'):
             return
         try:
             service.delete_category(self.user,category_id)

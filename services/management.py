@@ -46,12 +46,6 @@ def save_product(user,product_id,data):
         data[key] = data[key].strip()
     if not all(data[k] for k in ('name','version','developer')) or data['category_id'] is None:
         raise ManagementError('Заполните название, версию, разработчика и категорию.')
-    if data['min_windows_version'] not in (None,10,11):
-        raise ManagementError('Минимальная Windows: 10, 11 или не указана.')
-    for key in ('min_ram_mb','min_disk_mb'):
-        value = data[key]
-        if value is not None and (type(value) is not int or not 1 <= value <= 2147483647):
-            raise ManagementError('Требования должны быть положительными целыми числами.')
     result = _run(user,repo.save_product,product_id,data)
     if result is None:
         raise ManagementError('Программа не найдена.')

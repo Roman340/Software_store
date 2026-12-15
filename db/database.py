@@ -1,5 +1,3 @@
-"""Подключение к PostgreSQL и границы транзакций."""
-
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager

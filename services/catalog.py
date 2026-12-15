@@ -12,15 +12,11 @@ from db.repositories.catalog import (
 
 
 class CatalogUnavailableError(RuntimeError):
-    """Каталог не удалось загрузить из базы данных."""
+    pass
 
 
 class CatalogFilterError(ValueError):
-    """Некорректное значение фильтра каталога."""
-
-
-class CompatibilityError(ValueError):
-    """Некорректные данные компьютера."""
+    pass
 
 
 def parse_price(value: str) -> Decimal | None:
@@ -89,46 +85,3 @@ def search_catalog(
             "Не удалось загрузить каталог. "
             "Проверьте подключение к базе данных."
         ) from error
-
-
-def check_compatibility(
-    offer: dict,
-    windows_version: int | None,
-    ram_mb: int,
-    disk_mb: int,
-) -> tuple[list[str], list[str]]:
-    """Возвращает списки невыполненных и неизвестных требований."""
-    if windows_version not in (7, 8, 10, 11):
-        raise CompatibilityError("Выберите версию Windows.")
-    if ram_mb <= 0:
-        raise CompatibilityError("Укажите объём ОЗУ больше нуля.")
-    if disk_mb < 0:
-        raise CompatibilityError("Свободное место не может быть отрицательным.")
-
-    failed = []
-    unknown = []
-
-    required_windows = offer["min_windows_version"]
-    required_ram = offer["min_ram_mb"]
-    required_disk = offer["min_disk_mb"]
-
-    if required_windows is None:
-        unknown.append("Версия Windows")
-    elif windows_version < required_windows:
-        failed.append(f"Требуется Windows {required_windows} или новее.")
-
-    if required_ram is None:
-        unknown.append("Объём ОЗУ")
-    elif ram_mb < required_ram:
-        failed.append(
-            f"ОЗУ: требуется {required_ram} МБ, указано {ram_mb} МБ."
-        )
-
-    if required_disk is None:
-        unknown.append("Свободное место на диске")
-    elif disk_mb < required_disk:
-        failed.append(
-            f"Диск: требуется {required_disk} МБ, указано {disk_mb} МБ."
-        )
-
-    return failed, unknown

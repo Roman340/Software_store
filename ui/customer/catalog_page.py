@@ -30,7 +30,6 @@ from services.catalog import (
     get_license_types,
     search_catalog,
 )
-from ui.compatibility_dialog import CompatibilityDialog
 
 
 class CatalogSignals(QObject):
@@ -81,7 +80,7 @@ class CatalogTask(QRunnable):
 
 
 class CatalogPage(QWidget):
-    # object сохраняет Python int без ограничения 32-битного сигнала int.
+
     add_to_cart_requested = pyqtSignal(object)
 
     def __init__(self) -> None:
@@ -141,14 +140,11 @@ class CatalogPage(QWidget):
         self.details.setReadOnly(True)
         self.details.setPlaceholderText("Выберите предложение в таблице.")
 
-        self.compatibility_button = QPushButton("Проверить совместимость")
         self.cart_button = QPushButton("В корзину")
-        self.compatibility_button.setEnabled(False)
         self.cart_button.setEnabled(False)
 
         actions = QHBoxLayout()
         actions.addStretch()
-        actions.addWidget(self.compatibility_button)
         actions.addWidget(self.cart_button)
 
         self.status = QLabel()
@@ -173,7 +169,6 @@ class CatalogPage(QWidget):
         self.max_price_input.returnPressed.connect(self.load_catalog)
         self.reset_button.clicked.connect(self.reset_filters)
         self.table.itemSelectionChanged.connect(self.show_selected_offer)
-        self.compatibility_button.clicked.connect(self.open_compatibility)
         self.cart_button.clicked.connect(self.request_add_to_cart)
 
         QTimer.singleShot(0, self.load_catalog)
@@ -245,7 +240,7 @@ class CatalogPage(QWidget):
         if not error and not self.filters_loaded:
             self.fill_filters(categories, license_types)
 
-        # Пока заполняется таблица, не реагируем на смену выделения.
+
         self.table.blockSignals(True)
         self.table.clearSelection()
         self.table.setRowCount(0)
@@ -296,18 +291,11 @@ class CatalogPage(QWidget):
 
     def show_selected_offer(self) -> None:
         offer = self.selected_offer()
-        self.compatibility_button.setEnabled(offer is not None)
         self.cart_button.setEnabled(offer is not None and offer["available_keys"] > 0)
         if offer is None:
             self.details.clear()
             return
 
-        windows = offer["min_windows_version"]
-        ram = offer["min_ram_mb"]
-        disk = offer["min_disk_mb"]
-        windows_text = f"Windows {windows} или новее" if windows is not None else "Не указано"
-        ram_text = f"{ram} МБ" if ram is not None else "Не указано"
-        disk_text = f"{disk} МБ" if disk is not None else "Не указано"
         description = offer["description"].strip() or "Описание отсутствует."
 
         self.details.setPlainText(
@@ -316,17 +304,7 @@ class CatalogPage(QWidget):
             f'Тип лицензии: {offer["license_name"]}\n'
             f'Свободных ключей: {offer["available_keys"]}\n\n'
             f'Описание: {description}\n\n'
-            f'Минимальные требования:\n'
-            f'ОС: {windows_text}\n'
-            f'ОЗУ: {ram_text}\n'
-            f'Свободное место: {disk_text}'
         )
-
-    def open_compatibility(self) -> None:
-        offer = self.selected_offer()
-        if offer is not None:
-            dialog = CompatibilityDialog(offer, self)
-            dialog.exec()
 
     def request_add_to_cart(self) -> None:
         offer = self.selected_offer()
